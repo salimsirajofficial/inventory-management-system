@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Services\FinanceTransactionService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -52,6 +53,9 @@ class ExpenseManager extends Component
     public ?int $staff_id = null;
     public string $description = '';
     public string $external_reference = '';
+    public string $customExpenseName = '';
+    public bool $showNewCategoryInput = false;
+    public string $newCategoryName = '';
 
     protected array $excludedCategories = ['Product Purchases', 'Pembelian Stok'];
 
@@ -120,6 +124,7 @@ class ExpenseManager extends Component
         $this->reset([
             'editingId', 'isEditing', 'amount', 'payee',
             'staff_id', 'description', 'external_reference',
+            'customExpenseName', 'showNewCategoryInput', 'newCategoryName',
         ]);
         $this->transaction_date = now()->format('Y-m-d');
         $this->payment_method = 'cash';
@@ -164,11 +169,45 @@ class ExpenseManager extends Component
         $this->resetErrorBag();
     }
 
+    public function getIsOtherCategoryProperty(): bool
+    {
+        if (!$this->finance_category_id) {
+            return false;
+        }
+
+        $name = FinanceCategory::where('id', $this->finance_category_id)->value('name') ?? '';
+        return str_contains(strtolower($name), 'other');
+    }
+
+    public function createQuickCategory(): void
+    {
+        abort_unless(Auth::user()?->isAdmin(), 403);
+
+        $this->validate([
+            'newCategoryName' => ['required', 'string', 'min:2', 'max:80'],
+        ]);
+
+        $name = trim($this->newCategoryName);
+        $category = FinanceCategory::firstOrCreate(
+            ['slug' => Str::slug($name)],
+            [
+                'name' => $name,
+                'type' => FinanceCategoryType::Expense,
+                'description' => 'Custom shop operating expense category.',
+            ]
+        );
+
+        $this->finance_category_id = $category->id;
+        $this->newCategoryName = '';
+        $this->showNewCategoryInput = false;
+        $this->dispatch('toast', message: "Category '{$category->name}' added.", type: 'success');
+    }
+
     public function save(FinanceTransactionService $service): void
     {
         abort_unless(Auth::user()?->isAdmin(), 403);
 
-        $validated = $this->validate([
+        $rules = [
             'transaction_date' => ['required', 'date'],
             'finance_category_id' => ['required', 'exists:finance_categories,id'],
             'amount' => ['required', 'numeric', 'min:0.01'],
@@ -177,7 +216,21 @@ class ExpenseManager extends Component
             'staff_id' => ['nullable', 'exists:users,id'],
             'description' => ['nullable', 'string', 'max:1000'],
             'external_reference' => ['nullable', 'string', 'max:255'],
-        ]);
+        ];
+
+        if ($this->isOtherCategory && !$this->isEditing) {
+            $rules['customExpenseName'] = ['required', 'string', 'min:2', 'max:150'];
+        } else {
+            $rules['customExpenseName'] = ['nullable', 'string', 'max:150'];
+        }
+
+        $validated = $this->validate($rules);
+
+        if ($this->isOtherCategory && trim($this->customExpenseName) !== '') {
+            $customLabel = trim($this->customExpenseName);
+            $notes = trim($validated['description'] ?? '');
+            $validated['description'] = $notes !== '' ? "{$customLabel} — {$notes}" : $customLabel;
+        }
 
         $validated['created_by'] = Auth::id();
         $data = FinanceTransactionData::fromArray($validated);
@@ -295,7 +348,9 @@ class ExpenseManager extends Component
         return FinanceCategory::where('type', FinanceCategoryType::Expense)
             ->whereNotIn('name', $this->excludedCategories)
             ->orderBy('name')
-            ->get();
+            ->get()
+            ->sortBy(fn ($cat) => str_contains(strtolower($cat->name), 'other') ? 1 : 0)
+            ->values();
     }
 
     public function render()

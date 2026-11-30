@@ -327,15 +327,46 @@
                 </div>
 
                 <form wire:submit="save" class="mt-4 space-y-4">
-                    {{-- Quick Category Chips --}}
+                    {{-- Clean Expense Category Grid + Quick Add --}}
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 mb-1.5">Expense Category</label>
-                        <div class="flex flex-wrap gap-1.5">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="block text-xs font-bold text-gray-700">Expense Category</label>
+                            <button
+                                type="button"
+                                wire:click="$toggle('showNewCategoryInput')"
+                                class="text-[11px] font-bold text-brand hover:underline"
+                            >
+                                {{ $showNewCategoryInput ? 'Cancel' : '+ New Category' }}
+                            </button>
+                        </div>
+
+                        @if($showNewCategoryInput)
+                            <div class="flex items-center gap-2 mb-2.5">
+                                <input
+                                    type="text"
+                                    wire:model="newCategoryName"
+                                    placeholder="e.g. Security Guard, Generator Fuel..."
+                                    class="flex-1 h-9 px-3 rounded-xl border border-gray-200 text-xs focus:ring-2 focus:ring-brand focus:border-brand"
+                                />
+                                <button
+                                    type="button"
+                                    wire:click="createQuickCategory"
+                                    class="h-9 px-3 rounded-xl bg-brand text-white text-xs font-bold hover:bg-brand-700"
+                                >
+                                    Add
+                                </button>
+                            </div>
+                            @error('newCategoryName') <p class="text-xs text-red-600 mb-2">{{ $message }}</p> @enderror
+                        @endif
+
+                        <div class="grid grid-cols-2 gap-1.5">
                             @foreach($categories as $cat)
+                                @php $isOther = str_contains(strtolower($cat->name), 'other'); @endphp
                                 <button
                                     type="button"
                                     wire:click="$set('finance_category_id', {{ $cat->id }})"
-                                    class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all {{ (int) $finance_category_id === $cat->id ? 'bg-brand text-white border-brand shadow-xs' : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100' }}"
+                                    class="px-3 py-2 rounded-xl text-xs font-semibold border text-left truncate transition-all {{ (int) $finance_category_id === $cat->id ? 'bg-brand text-white border-brand shadow-xs' : ($isOther ? 'bg-amber-50/60 text-amber-900 border-dashed border-amber-300 hover:bg-amber-50' : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100') }}"
+                                    title="{{ $cat->name }}"
                                 >
                                     {{ $cat->name }}
                                 </button>
@@ -343,6 +374,22 @@
                         </div>
                         @error('finance_category_id') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
+
+                    {{-- Custom / Other Expense Name (shown when "Other Operating Expenses" is selected) --}}
+                    @if($this->isOtherCategory)
+                        <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200">
+                            <label class="block text-xs font-bold text-amber-900 mb-1">
+                                Specify Other Expense (What is it for?)
+                            </label>
+                            <input
+                                type="text"
+                                wire:model="customExpenseName"
+                                placeholder="e.g. Security Guard Fee, Shop Repair, Cleaning..."
+                                class="w-full h-10 px-3 rounded-xl border border-amber-300 bg-white text-sm focus:ring-2 focus:ring-brand focus:border-brand"
+                            />
+                            @error('customExpenseName') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                        </div>
+                    @endif
 
                     {{-- Amount & Date --}}
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -439,6 +486,11 @@
                                 class="w-full h-10 px-3 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-brand focus:border-brand"
                             />
                         </div>
+                    </div>
+
+                    <div class="rounded-xl bg-slate-50 border border-slate-200/80 px-3 py-2 text-[11px] text-slate-600 flex items-start gap-2">
+                        <x-heroicon-o-information-circle class="w-4 h-4 text-brand shrink-0 mt-0.5" />
+                        <span>Saving this expense immediately updates your <strong>Dashboard Net Profit</strong>, <strong>Cash Flow</strong>, and <strong>Profit &amp; Loss Report</strong> without changing product stock.</span>
                     </div>
 
                     <div class="flex justify-end gap-2 pt-3 border-t border-gray-100">

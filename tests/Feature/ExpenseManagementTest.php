@@ -39,23 +39,20 @@ class ExpenseManagementTest extends TestCase
             'role' => UserRole::STAFF,
         ]);
 
-        $this->rentCat = FinanceCategory::create([
-            'name' => 'Shop & House Rent',
-            'slug' => 'shop-house-rent',
-            'type' => FinanceCategoryType::Expense,
-        ]);
+        $this->rentCat = FinanceCategory::firstOrCreate(
+            ['slug' => 'shop-house-rent'],
+            ['name' => 'Shop & House Rent', 'type' => FinanceCategoryType::Expense]
+        );
 
-        $this->salaryCat = FinanceCategory::create([
-            'name' => 'Staff Salaries & Wages',
-            'slug' => 'staff-salaries-wages',
-            'type' => FinanceCategoryType::Expense,
-        ]);
+        $this->salaryCat = FinanceCategory::firstOrCreate(
+            ['slug' => 'staff-salaries-wages'],
+            ['name' => 'Staff Salaries & Wages', 'type' => FinanceCategoryType::Expense]
+        );
 
-        $this->transportCat = FinanceCategory::create([
-            'name' => 'Transportation & Delivery',
-            'slug' => 'transportation-delivery',
-            'type' => FinanceCategoryType::Expense,
-        ]);
+        $this->transportCat = FinanceCategory::firstOrCreate(
+            ['slug' => 'transportation-delivery'],
+            ['name' => 'Transportation & Delivery', 'type' => FinanceCategoryType::Expense]
+        );
     }
 
     public function test_staff_cannot_access_expenses_page(): void
@@ -154,5 +151,44 @@ class ExpenseManagementTest extends TestCase
             ->call('deleteExpense', $tx->id);
 
         $this->assertDatabaseMissing('finance_transactions', ['id' => $tx->id]);
+    }
+
+    public function test_admin_can_specify_other_expense_and_create_quick_category(): void
+    {
+        $this->actingAs($this->admin);
+
+        $otherCat = FinanceCategory::firstOrCreate(
+            ['slug' => 'other-operating-expenses'],
+            ['name' => 'Other Operating Expenses', 'type' => FinanceCategoryType::Expense]
+        );
+
+        // 1. Record an "Other" expense with a custom written label
+        Livewire::test(ExpenseManager::class)
+            ->call('openCreate')
+            ->set('finance_category_id', $otherCat->id)
+            ->set('customExpenseName', 'Night Security Guard')
+            ->set('amount', 1500)
+            ->set('payment_method', 'cash')
+            ->set('transaction_date', now()->format('Y-m-d'))
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('finance_transactions', [
+            'finance_category_id' => $otherCat->id,
+            'description' => 'Night Security Guard',
+            'amount' => 1500,
+        ]);
+
+        // 2. Quick-create a brand new category directly inside the modal
+        Livewire::test(ExpenseManager::class)
+            ->call('openCreate')
+            ->set('newCategoryName', 'Shop Cleaning')
+            ->call('createQuickCategory')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('finance_categories', [
+            'name' => 'Shop Cleaning',
+            'type' => FinanceCategoryType::Expense->value,
+        ]);
     }
 }
