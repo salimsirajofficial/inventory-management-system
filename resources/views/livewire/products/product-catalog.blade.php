@@ -311,7 +311,7 @@
                                             <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
                                             Out of Stock (0)
                                         </span>
-                                    @elseif($product->quantity <= $product->min_stock)
+                                    @elseif($product->quantity <= $product->effective_min_stock)
                                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-600/20">
                                             <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
                                             Low: {{ $product->quantity }} {{ $product->unit->symbol ?? '' }}
@@ -547,7 +547,7 @@
                                         <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
                                         Out of stock
                                     </span>
-                                @elseif($product->quantity <= $product->min_stock)
+                                @elseif($product->quantity <= $product->effective_min_stock)
                                     <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-600/20">
                                         <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
                                         Low: {{ $product->quantity }} {{ $product->unit->symbol ?? '' }}

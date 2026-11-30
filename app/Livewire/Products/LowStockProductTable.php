@@ -21,7 +21,7 @@ final class LowStockProductTable extends PowerGridComponent
     use WithExport;
 
     public string $tableName = 'low-stock-product-table';
-    public string $sortField = 'created_at';
+    public string $sortField = 'recent_sold_qty';
     public string $sortDirection = 'desc';
 
     public function boot(): void
@@ -50,7 +50,9 @@ final class LowStockProductTable extends PowerGridComponent
     {
         return Product::query()
             ->with(['category', 'unit'])
-             ->whereColumn('quantity', '<=', 'min_stock');
+            ->where('is_active', true)
+            ->lowStock()
+            ->withSalesFrequency(30);
     }
 
     public function fields(): PowerGridFields
@@ -78,7 +80,23 @@ final class LowStockProductTable extends PowerGridComponent
                     ' <span class="text-xs text-gray-500">(' . round($percentage, 1) . '%)</span>';
             })
             ->add('quantity')
-            ->add('min_stock')
+            ->add('min_stock', fn(Product $model) => $model->effective_min_stock)
+            ->add('min_stock_formatted', function (Product $model) {
+                $badge = $model->min_stock === null
+                    ? ' <span class="text-[10px] text-gray-400">(Cat)</span>'
+                    : '';
+                return '<span class="font-semibold">' . $model->effective_min_stock . '</span>' . $badge;
+            })
+            ->add('recent_sold_qty', fn(Product $model) => (int) ($model->recent_sold_qty ?? 0))
+            ->add('recent_sold_qty_formatted', function (Product $model) {
+                $qty = (int) ($model->recent_sold_qty ?? 0);
+                $orders = (int) ($model->recent_sales_count ?? 0);
+                if ($qty > 0) {
+                    return '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">'
+                        . $qty . ' sold (' . $orders . 'x)</span>';
+                }
+                return '<span class="text-xs text-gray-400">0 sold</span>';
+            })
             ->add('is_active_label', function(Product $model) {
                 return $model->is_active
                     ? '<div class="flex items-center justify-center text-green-500"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg></div>'
@@ -135,13 +153,27 @@ final class LowStockProductTable extends PowerGridComponent
                 ->bodyAttribute('text-right text-indigo-600')
                 ->visibleInExport(false),
 
+            Column::make('30d Sales', 'recent_sold_qty_formatted', 'recent_sold_qty')
+                ->sortable()
+                ->bodyAttribute('text-center')
+                ->visibleInExport(false),
+
+            Column::make('30d Sales', 'recent_sold_qty')
+                ->hidden()
+                ->visibleInExport(true),
+
             Column::make('Qty', 'quantity')
                 ->sortable()
                 ->bodyAttribute('text-center'),
 
-            Column::make('Min Qty', 'min_stock')
+            Column::make('Min Qty', 'min_stock_formatted', 'min_stock')
                 ->sortable()
-                ->bodyAttribute('text-center'),
+                ->bodyAttribute('text-center')
+                ->visibleInExport(false),
+
+            Column::make('Min Qty', 'min_stock')
+                ->hidden()
+                ->visibleInExport(true),
 
             Column::make('Status', 'is_active_label', 'is_active')
                 ->sortable()

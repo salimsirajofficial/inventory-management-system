@@ -51,6 +51,8 @@ final class CategoryTable extends PowerGridComponent
             ->add('id')
             ->add('name')
             ->add('slug')
+            ->add('min_stock')
+            ->add('min_stock_formatted', fn(Category $model) => '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">' . (int) ($model->min_stock ?? 10) . ' units</span>')
             ->add('description', fn(Category $model) => Str::limit($model->description, 50))
             ->add('created_at');
     }
@@ -65,6 +67,14 @@ final class CategoryTable extends PowerGridComponent
             Column::make('Name', 'name')
                 ->sortable()
                 ->searchable(),
+
+            Column::make('Alert Limit', 'min_stock_formatted', 'min_stock')
+                ->sortable()
+                ->visibleInExport(false),
+
+            Column::make('Alert Limit', 'min_stock')
+                ->hidden()
+                ->visibleInExport(true),
 
             Column::make('Slug', 'slug')
                 ->sortable()

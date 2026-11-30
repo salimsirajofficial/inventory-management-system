@@ -28,7 +28,7 @@ class ProductForm extends Component
     public float $purchase_price = 0;
     public float $selling_price = 0;
     public int $quantity = 0;
-    public int $min_stock = 0;
+    public ?int $min_stock = null;
     public bool $is_active = true;
     public string $description = '';
     public string $notes = '';
@@ -44,6 +44,15 @@ class ProductForm extends Component
     public function mount()
     {
         // No options to load
+    }
+
+    public function getCategoryMinStockProperty(): ?int
+    {
+        if (!$this->category_id) {
+            return null;
+        }
+
+        return Category::where('id', $this->category_id)->value('min_stock');
     }
 
     public function render()
@@ -106,7 +115,7 @@ class ProductForm extends Component
             'purchase_price' => ['required', 'numeric', 'min:0'],
             'selling_price' => ['required', 'numeric', 'min:0'],
             'quantity' => ['required', 'integer', 'min:0'],
-            'min_stock' => ['required', 'integer', 'min:0'],
+            'min_stock' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['boolean'],
             'description' => ['nullable', 'string'],
             'notes' => ['nullable', 'string'],

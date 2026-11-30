@@ -97,14 +97,18 @@ class DashboardStatsService
     }
 
     /**
-     * Get Low Stock Products
+     * Get Low Stock Products prioritized by 30-day sales frequency (fast-moving items first)
      */
     public function getLowStockProducts(int $limit = 5): array
     {
         // Cache for 5 minutes as stock levels change frequently.
         return Cache::remember('dashboard_low_stock', now()->addMinutes(5), function () use ($limit) {
-            return Product::whereColumn('quantity', '<=', 'min_stock')
+            return Product::with(['category', 'unit'])
+                ->lowStock()
+                ->withSalesFrequency(30)
                 ->where('is_active', true)
+                ->orderByDesc('recent_sold_qty')
+                ->orderByDesc('recent_sales_count')
                 ->orderBy('quantity', 'asc')
                 ->limit($limit)
                 ->get()

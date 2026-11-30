@@ -17,9 +17,25 @@
                 label="Name"
                 type="text"
                 wire:model="name"
-                placeholder="e.g. Laptops"
+                placeholder="e.g. Beverages & Soft Drinks"
                 required
             />
+
+            <!-- Low Stock Alert Limit -->
+            <div class="space-y-1.5">
+                <x-form-input
+                    name="min_stock"
+                    label="Low Stock Alert Limit"
+                    type="number"
+                    min="0"
+                    wire:model="min_stock"
+                    placeholder="e.g. 15"
+                    required
+                />
+                <p class="text-xs text-muted-foreground">
+                    Products in this category will trigger a low-stock alert when quantity reaches or falls below this limit (unless overridden on a specific product).
+                </p>
+            </div>
 
             <!-- Description -->
             <div class="space-y-2">

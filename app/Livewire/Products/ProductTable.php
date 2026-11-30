@@ -76,7 +76,7 @@ final class ProductTable extends PowerGridComponent
                     ' <span class="text-xs text-gray-500">(' . round($percentage, 1) . '%)</span>';
             })
             ->add('quantity')
-            ->add('min_stock')
+            ->add('min_stock', fn(Product $model) => $model->effective_min_stock)
             ->add('is_active_label', function(Product $model) {
                 return $model->is_active
                     ? '<div class="flex items-center justify-center text-green-500"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg></div>'

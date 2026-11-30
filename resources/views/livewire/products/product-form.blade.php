@@ -178,16 +178,24 @@
                         required
                     />
 
-                    <!-- Min Stock Threshold -->
-                    <x-form-input
-                        name="min_stock"
-                        label="Min Stock Alert Threshold"
-                        type="number"
-                        wire:model="min_stock"
-                        min="0"
-                        placeholder="5"
-                        required
-                    />
+                    <!-- Min Stock Threshold (Optional - inherits Category Limit by default) -->
+                    <div class="space-y-1">
+                        <x-form-input
+                            name="min_stock"
+                            label="Alert Threshold (Optional)"
+                            type="number"
+                            wire:model="min_stock"
+                            min="0"
+                            placeholder="{{ $this->categoryMinStock !== null ? 'Category default: ' . $this->categoryMinStock : 'Inherit category limit' }}"
+                        />
+                        <p class="text-[11px] text-gray-400 leading-tight">
+                            @if($this->categoryMinStock !== null)
+                                Leave blank to use category limit (<span class="font-semibold text-gray-600">{{ $this->categoryMinStock }}</span>).
+                            @else
+                                Leave blank to inherit the selected category's alert limit.
+                            @endif
+                        </p>
+                    </div>
 
                     <!-- Active Status Toggle -->
                     <div class="flex flex-col justify-end pb-2">

@@ -232,7 +232,7 @@
                                     $costVal = $product->quantity * $product->purchase_price;
                                     $retailVal = $product->quantity * $product->selling_price;
                                     $profitVal = $retailVal - $costVal;
-                                    $isLow = $product->quantity <= $product->min_stock;
+                                    $isLow = $product->quantity <= $product->effective_min_stock;
                                 @endphp
                                 <tr
                                     class="hover:bg-gray-50/60 transition-colors"
@@ -280,7 +280,7 @@
                             $costVal = $product->quantity * $product->purchase_price;
                             $retailVal = $product->quantity * $product->selling_price;
                             $profitVal = $retailVal - $costVal;
-                            $isLow = $product->quantity <= $product->min_stock;
+                            $isLow = $product->quantity <= $product->effective_min_stock;
                         @endphp
                         <div
                             class="bg-gray-50/60 rounded-xl p-3.5 border border-gray-100 space-y-2.5 transition-all"

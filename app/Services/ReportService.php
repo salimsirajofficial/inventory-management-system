@@ -83,7 +83,7 @@ class ReportService
         // 3. Stock metrics
         $valuation = $this->getStockValuationSummary();
         $lowStockCount = Product::where('is_active', true)
-            ->whereColumn('quantity', '<=', 'min_stock')
+            ->lowStock()
             ->count();
         $outOfStockCount = Product::where('is_active', true)
             ->where('quantity', '<=', 0)

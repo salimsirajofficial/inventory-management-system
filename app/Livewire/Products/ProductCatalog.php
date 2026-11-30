@@ -105,7 +105,7 @@ class ProductCatalog extends Component
                         $p->selling_price,
                         $margin,
                         $p->quantity,
-                        $p->min_stock,
+                        $p->effective_min_stock,
                         $p->is_active ? 'Active' : 'Inactive',
                         $p->created_at->format('Y-m-d H:i:s'),
                     ]);
@@ -120,8 +120,8 @@ class ProductCatalog extends Component
         // 1. Live Inventory Statistics
         $stats = [
             'total' => Product::count(),
-            'in_stock' => Product::where('is_active', true)->whereColumn('quantity', '>', 'min_stock')->count(),
-            'low_stock' => Product::where('is_active', true)->where('quantity', '>', 0)->whereColumn('quantity', '<=', 'min_stock')->count(),
+            'in_stock' => Product::where('is_active', true)->inStock()->count(),
+            'low_stock' => Product::where('is_active', true)->where('quantity', '>', 0)->lowStock()->count(),
             'out_of_stock' => Product::where('is_active', true)->where('quantity', '<=', 0)->count(),
         ];
 
@@ -146,8 +146,8 @@ class ProductCatalog extends Component
 
         // Stock Filter
         match ($this->stockFilter) {
-            'in_stock' => $query->where('is_active', true)->whereColumn('quantity', '>', 'min_stock'),
-            'low_stock' => $query->where('is_active', true)->where('quantity', '>', 0)->whereColumn('quantity', '<=', 'min_stock'),
+            'in_stock' => $query->where('is_active', true)->inStock(),
+            'low_stock' => $query->where('is_active', true)->where('quantity', '>', 0)->lowStock(),
             'out_of_stock' => $query->where('is_active', true)->where('quantity', '<=', 0),
             'inactive' => $query->where('is_active', false),
             default => null,

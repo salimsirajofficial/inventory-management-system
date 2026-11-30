@@ -20,6 +20,8 @@ class CategoryForm extends Component
 
     public string $description = '';
 
+    public int $min_stock = 10;
+
     public function rules(): array
     {
         return [
@@ -30,6 +32,7 @@ class CategoryForm extends Component
                 Rule::unique('categories', 'name')->ignore($this->category?->id),
             ],
             'description' => ['nullable', 'string'],
+            'min_stock' => ['required', 'integer', 'min:0'],
         ];
     }
 
@@ -42,6 +45,7 @@ class CategoryForm extends Component
     public function create(): void
     {
         $this->reset(['name', 'description', 'category', 'isEditing']);
+        $this->min_stock = 10;
         $this->dispatch('open-modal', name: 'category-form-modal');
     }
 
@@ -51,6 +55,7 @@ class CategoryForm extends Component
         $this->category = $category;
         $this->name = $category->name;
         $this->description = $category->description ?? '';
+        $this->min_stock = $category->min_stock ?? 10;
         $this->isEditing = true;
         $this->dispatch('open-modal', name: 'category-form-modal');
     }

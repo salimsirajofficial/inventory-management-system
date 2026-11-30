@@ -37,7 +37,7 @@
                         <span class="inline-flex items-center rounded-full bg-red-50 px-2.5 py-1 text-xs font-bold text-red-700 ring-1 ring-inset ring-red-600/20">
                             Out of Stock
                         </span>
-                    @elseif($product->quantity <= $product->min_stock)
+                    @elseif($product->quantity <= $product->effective_min_stock)
                         <span class="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-700 ring-1 ring-inset ring-amber-600/20">
                             Low Stock
                         </span>
@@ -60,7 +60,7 @@
                 <!-- Available Stock -->
                 <div class="p-3 rounded-xl bg-gray-50 border border-gray-100">
                     <span class="text-[11px] text-gray-500 font-semibold uppercase tracking-wider block">Current Stock</span>
-                    <span class="text-base font-bold font-mono {{ $product->quantity <= $product->min_stock ? 'text-amber-600' : 'text-emerald-700' }}">
+                    <span class="text-base font-bold font-mono {{ $product->quantity <= $product->effective_min_stock ? 'text-amber-600' : 'text-emerald-700' }}">
                         {{ $product->quantity }} {{ $product->unit->symbol ?? '' }}
                     </span>
                 </div>
@@ -95,7 +95,12 @@
                     <!-- Min Alert Threshold -->
                     <div class="p-3 rounded-xl bg-gray-50 border border-gray-100">
                         <span class="text-[11px] text-gray-500 font-semibold uppercase tracking-wider block">Min Alert Level</span>
-                        <span class="text-sm font-bold text-gray-800 font-mono">{{ $product->min_stock }} {{ $product->unit->symbol ?? '' }}</span>
+                        <span class="text-sm font-bold text-gray-800 font-mono">
+                            {{ $product->effective_min_stock }} {{ $product->unit->symbol ?? '' }}
+                            @if($product->min_stock === null)
+                                <span class="text-[11px] font-normal text-gray-400">(Category)</span>
+                            @endif
+                        </span>
                     </div>
                 @endcan
             </div>

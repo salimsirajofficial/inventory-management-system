@@ -22,9 +22,11 @@ class CategoryService
                     'name' => $data->name,
                     'slug' => $data->slug,
                     'description' => $data->description,
+                    'min_stock' => $data->min_stock,
                 ]);
 
                 Cache::forget('categories_list_all');
+                Cache::forget('dashboard_low_stock');
 
                 return $category;
 
@@ -48,9 +50,12 @@ class CategoryService
                     'name' => $data->name,
                     'slug' => $data->slug,
                     'description' => $data->description,
+                    'min_stock' => $data->min_stock,
                 ]);
 
                 Cache::forget('categories_list_all');
+                Cache::forget('dashboard_low_stock');
+                Cache::forget('dashboard_inventory_counts');
 
                 return $category->refresh();
 

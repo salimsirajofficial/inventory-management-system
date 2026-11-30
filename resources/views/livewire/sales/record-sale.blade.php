@@ -579,7 +579,7 @@
                                                 <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-100 text-rose-700">
                                                     Out of stock
                                                 </span>
-                                            @elseif($product->quantity <= $product->min_stock)
+                                            @elseif($product->quantity <= $product->effective_min_stock)
                                                 <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800">
                                                     {{ $product->quantity }} left
                                                 </span>

@@ -246,13 +246,20 @@
                     </div>
                     <div class="space-y-2.5">
                         @forelse(array_slice($lowStockProducts, 0, 4) as $item)
-                            <div class="flex items-center justify-between text-xs">
-                                <div class="truncate pr-2">
+                            <div class="flex items-center justify-between text-xs gap-2">
+                                <div class="truncate pr-1">
                                     <div class="font-medium text-foreground truncate">{{ $item['name'] }}</div>
-                                    <div class="text-[10px] text-muted-foreground font-mono">{{ $item['sku'] }}</div>
+                                    <div class="text-[10px] text-muted-foreground font-mono flex items-center gap-1.5">
+                                        <span>{{ $item['sku'] }}</span>
+                                        @if(((int) ($item['recent_sold_qty'] ?? 0)) > 0)
+                                            <span class="px-1.5 py-0.2 rounded bg-amber-50 text-amber-700 font-sans font-semibold">
+                                                {{ (int) $item['recent_sold_qty'] }} sold (30d)
+                                            </span>
+                                        @endif
+                                    </div>
                                 </div>
                                 <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 whitespace-nowrap">
-                                    {{ $item['quantity'] }} left
+                                    {{ $item['quantity'] }} / {{ $item['effective_min_stock'] ?? $item['min_stock'] ?? 0 }} left
                                 </span>
                             </div>
                         @empty
