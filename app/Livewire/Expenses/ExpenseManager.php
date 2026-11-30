@@ -4,10 +4,12 @@ namespace App\Livewire\Expenses;
 
 use App\DTOs\FinanceTransactionData;
 use App\Enums\FinanceCategoryType;
+use App\Exceptions\FinanceCategoryException;
 use App\Exceptions\FinanceTransactionException;
 use App\Models\FinanceCategory;
 use App\Models\FinanceTransaction;
 use App\Models\User;
+use App\Services\FinanceCategoryService;
 use App\Services\FinanceTransactionService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -56,6 +58,7 @@ class ExpenseManager extends Component
     public string $customExpenseName = '';
     public bool $showNewCategoryInput = false;
     public string $newCategoryName = '';
+    public bool $manageCategories = false;
 
     protected array $excludedCategories = ['Product Purchases', 'Pembelian Stok'];
 
@@ -125,6 +128,7 @@ class ExpenseManager extends Component
             'editingId', 'isEditing', 'amount', 'payee',
             'staff_id', 'description', 'external_reference',
             'customExpenseName', 'showNewCategoryInput', 'newCategoryName',
+            'manageCategories',
         ]);
         $this->transaction_date = now()->format('Y-m-d');
         $this->payment_method = 'cash';
@@ -201,6 +205,30 @@ class ExpenseManager extends Component
         $this->newCategoryName = '';
         $this->showNewCategoryInput = false;
         $this->dispatch('toast', message: "Category '{$category->name}' added.", type: 'success');
+    }
+
+    public function deleteCategory(int $categoryId, FinanceCategoryService $service): void
+    {
+        abort_unless(Auth::user()?->isAdmin(), 403);
+
+        $category = FinanceCategory::findOrFail($categoryId);
+        if (str_contains(strtolower($category->name), 'other operating')) {
+            $this->dispatch('toast', message: 'Default "Other Operating Expenses" category cannot be deleted.', type: 'error');
+            return;
+        }
+
+        try {
+            $name = $category->name;
+            $service->deleteCategory($category);
+
+            if ((int) $this->finance_category_id === $categoryId) {
+                $this->finance_category_id = $this->getExpenseCategories()->first()?->id;
+            }
+
+            $this->dispatch('toast', message: "Category '{$name}' deleted.", type: 'success');
+        } catch (FinanceCategoryException $e) {
+            $this->dispatch('toast', message: $e->getMessage(), type: 'error');
+        }
     }
 
     public function save(FinanceTransactionService $service): void

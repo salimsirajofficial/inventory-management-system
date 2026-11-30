@@ -190,5 +190,20 @@ class ExpenseManagementTest extends TestCase
             'name' => 'Shop Cleaning',
             'type' => FinanceCategoryType::Expense->value,
         ]);
+
+        // 3. Delete an unused category directly from the modal
+        $cleaningCat = FinanceCategory::where('name', 'Shop Cleaning')->firstOrFail();
+        Livewire::test(ExpenseManager::class)
+            ->call('openCreate')
+            ->call('deleteCategory', $cleaningCat->id);
+
+        $this->assertDatabaseMissing('finance_categories', ['id' => $cleaningCat->id]);
+
+        // 4. Category with existing transactions cannot be deleted
+        Livewire::test(ExpenseManager::class)
+            ->call('openCreate')
+            ->call('deleteCategory', $otherCat->id);
+
+        $this->assertDatabaseHas('finance_categories', ['id' => $otherCat->id]);
     }
 }

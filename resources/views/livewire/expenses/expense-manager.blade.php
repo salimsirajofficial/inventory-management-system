@@ -331,13 +331,22 @@
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
                             <label class="block text-xs font-bold text-gray-700">Expense Category</label>
-                            <button
-                                type="button"
-                                wire:click="$toggle('showNewCategoryInput')"
-                                class="text-[11px] font-bold text-brand hover:underline"
-                            >
-                                {{ $showNewCategoryInput ? 'Cancel' : '+ New Category' }}
-                            </button>
+                            <div class="flex items-center gap-3">
+                                <button
+                                    type="button"
+                                    wire:click="$toggle('manageCategories')"
+                                    class="text-[11px] font-bold {{ $manageCategories ? 'text-rose-600' : 'text-gray-500 hover:text-gray-800' }} hover:underline"
+                                >
+                                    {{ $manageCategories ? 'Done' : 'Remove' }}
+                                </button>
+                                <button
+                                    type="button"
+                                    wire:click="$toggle('showNewCategoryInput')"
+                                    class="text-[11px] font-bold text-brand hover:underline"
+                                >
+                                    {{ $showNewCategoryInput ? 'Cancel' : '+ New Category' }}
+                                </button>
+                            </div>
                         </div>
 
                         @if($showNewCategoryInput)
@@ -362,14 +371,27 @@
                         <div class="grid grid-cols-2 gap-1.5">
                             @foreach($categories as $cat)
                                 @php $isOther = str_contains(strtolower($cat->name), 'other'); @endphp
-                                <button
-                                    type="button"
-                                    wire:click="$set('finance_category_id', {{ $cat->id }})"
-                                    class="px-3 py-2 rounded-xl text-xs font-semibold border text-left truncate transition-all {{ (int) $finance_category_id === $cat->id ? 'bg-brand text-white border-brand shadow-xs' : ($isOther ? 'bg-amber-50/60 text-amber-900 border-dashed border-amber-300 hover:bg-amber-50' : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100') }}"
-                                    title="{{ $cat->name }}"
-                                >
-                                    {{ $cat->name }}
-                                </button>
+                                <div class="relative flex items-center">
+                                    <button
+                                        type="button"
+                                        wire:click="$set('finance_category_id', {{ $cat->id }})"
+                                        class="w-full px-3 py-2 rounded-xl text-xs font-semibold border text-left truncate transition-all {{ $manageCategories && !$isOther ? 'pr-8' : '' }} {{ (int) $finance_category_id === $cat->id ? 'bg-brand text-white border-brand shadow-xs' : ($isOther ? 'bg-amber-50/60 text-amber-900 border-dashed border-amber-300 hover:bg-amber-50' : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100') }}"
+                                        title="{{ $cat->name }}"
+                                    >
+                                        {{ $cat->name }}
+                                    </button>
+                                    @if($manageCategories && !$isOther)
+                                        <button
+                                            type="button"
+                                            wire:click="deleteCategory({{ $cat->id }})"
+                                            wire:confirm="Delete category '{{ $cat->name }}'?"
+                                            class="absolute right-1.5 p-1 rounded-lg bg-rose-100 text-rose-600 hover:bg-rose-600 hover:text-white transition-colors"
+                                            title="Delete {{ $cat->name }}"
+                                        >
+                                            <x-heroicon-o-x-mark class="w-3.5 h-3.5" />
+                                        </button>
+                                    @endif
+                                </div>
                             @endforeach
                         </div>
                         @error('finance_category_id') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
