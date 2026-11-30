@@ -9,6 +9,7 @@ use App\Models\FinanceCategory;
 use App\Enums\FinanceCategoryType;
 use App\Models\FinanceTransaction;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Cache;
 use App\DTOs\FinanceTransactionData;
 use Illuminate\Support\Facades\Auth;
 use App\Exceptions\FinanceTransactionException;
@@ -79,17 +80,24 @@ class FinanceTransactionService
     public function createTransaction(FinanceTransactionData $data): FinanceTransaction
     {
         try {
-            return DB::transaction(function () use ($data) {
+            $transaction = DB::transaction(function () use ($data) {
                 return FinanceTransaction::create([
                     'code' => $this->generateTransactionCode(),
                     'transaction_date' => $data->transaction_date,
                     'finance_category_id' => $data->finance_category_id,
                     'amount' => $data->amount,
                     'description' => $data->description,
+                    'payee' => $data->payee,
+                    'payment_method' => $data->payment_method,
+                    'staff_id' => $data->staff_id,
                     'external_reference' => $data->external_reference,
                     'created_by' => $data->created_by,
                 ]);
             });
+
+            $this->clearFinanceCaches();
+
+            return $transaction;
         } catch (\Exception $e) {
             throw new FinanceTransactionException('Failed to create transaction: ' . $e->getMessage());
         }
@@ -105,16 +113,23 @@ class FinanceTransactionService
         }
 
         try {
-            return DB::transaction(function () use ($transaction, $data) {
+            $updated = DB::transaction(function () use ($transaction, $data) {
                 $transaction->update([
                     'transaction_date' => $data->transaction_date,
                     'finance_category_id' => $data->finance_category_id,
                     'amount' => $data->amount,
                     'description' => $data->description,
+                    'payee' => $data->payee,
+                    'payment_method' => $data->payment_method,
+                    'staff_id' => $data->staff_id,
                     'external_reference' => $data->external_reference,
                 ]);
                 return $transaction;
             });
+
+            $this->clearFinanceCaches();
+
+            return $updated;
         } catch (\Exception $e) {
             throw new FinanceTransactionException('Failed to update transaction: ' . $e->getMessage());
         }
@@ -135,9 +150,16 @@ class FinanceTransactionService
 
         try {
             $transaction->delete();
+            $this->clearFinanceCaches();
         } catch (\Exception $e) {
             throw new FinanceTransactionException('Failed to delete transaction: ' . $e->getMessage());
         }
+    }
+
+    private function clearFinanceCaches(): void
+    {
+        $current = (int) Cache::get('dashboard_cashflow_version', 1);
+        Cache::forever('dashboard_cashflow_version', $current + 1);
     }
 
     private function getOrCreateCategory(string $name, FinanceCategoryType $type): FinanceCategory

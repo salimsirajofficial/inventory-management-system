@@ -42,6 +42,10 @@
                     </a>
 
                     @can('admin')
+                        <a href="{{ route('expenses.index') }}" class="inline-flex items-center justify-center rounded-xl text-xs font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20 h-9 px-3 py-1.5 gap-1.5 transition-all" title="Record Rent, Staff Salaries, or Transport Expenses">
+                            <x-heroicon-o-banknotes class="w-3.5 h-3.5 text-brand-200" />
+                            <span>Record Expense</span>
+                        </a>
                         <button wire:click="seedSampleData" wire:loading.attr="disabled" class="inline-flex items-center justify-center rounded-xl text-xs font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20 h-9 px-3 py-1.5 gap-1.5 transition-all" title="Reload Ethiopian demo products & ETB currency">
                             <x-heroicon-o-sparkles class="w-3.5 h-3.5 text-brand-200" />
                             <span wire:loading.remove wire:target="seedSampleData">Seed Data</span>
@@ -112,8 +116,11 @@
                         <div class="text-xl sm:text-2xl font-black {{ ($stats['estimated_net_profit'] ?? 0) >= 0 ? 'text-brand' : 'text-red-600' }}">
                             @money($stats['estimated_net_profit'] ?? 0)
                         </div>
-                        <p class="text-xs text-muted-foreground mt-0.5">
-                            Gross Profit: @money($stats['gross_profit'] ?? 0)
+                        <p class="text-xs text-muted-foreground mt-0.5 flex items-center justify-between gap-2">
+                            <span>Gross: @money($stats['gross_profit'] ?? 0)</span>
+                            <a href="{{ route('expenses.index') }}" class="text-rose-600 hover:underline font-medium">
+                                Exp: -@money($stats['operating_expense'] ?? 0)
+                            </a>
                         </p>
                     </div>
                 </div>

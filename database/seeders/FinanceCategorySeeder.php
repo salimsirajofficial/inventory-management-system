@@ -17,66 +17,61 @@ class FinanceCategorySeeder extends Seeder
         $categories = [
             // Income
             [
-                'name' => 'Penjualan Produk',
+                'name' => 'Product Sales',
                 'type' => FinanceCategoryType::Income,
-                'description' => 'Pendapatan langsung dari penjualan produk toko.',
+                'description' => 'Automatic income recorded from completed store sales.',
             ],
             [
-                'name' => 'Layanan Jasa',
+                'name' => 'Other Income',
                 'type' => FinanceCategoryType::Income,
-                'description' => 'Pendapatan dari layanan jasa service atau konsultasi.',
-            ],
-            [
-                'name' => 'Investasi',
-                'type' => FinanceCategoryType::Income,
-                'description' => 'Dividen atau bunga dari investasi modal.',
-            ],
-            [
-                'name' => 'Pendapatan Lain-lain',
-                'type' => FinanceCategoryType::Income,
-                'description' => 'Pendapatan di luar operasional utama.',
+                'description' => 'Miscellaneous store income outside direct product sales.',
             ],
 
-            // Expenses
+            // Operating Expenses (External & Overhead)
             [
-                'name' => 'Gaji Karyawan',
+                'name' => 'Shop & House Rent',
                 'type' => FinanceCategoryType::Expense,
-                'description' => 'Biaya gaji bulanan dan tunjangan karyawan.',
+                'description' => 'Monthly shop, warehouse, or house rent payments.',
             ],
             [
-                'name' => 'Sewa Gedung',
+                'name' => 'Staff Salaries & Wages',
                 'type' => FinanceCategoryType::Expense,
-                'description' => 'Biaya sewa toko atau gudang operasional.',
+                'description' => 'Monthly salaries, commissions, and allowances paid to staff.',
             ],
             [
-                'name' => 'Listrik & Air',
+                'name' => 'Transportation & Delivery',
                 'type' => FinanceCategoryType::Expense,
-                'description' => 'Tagihan utilitas bulanan.',
+                'description' => 'Fuel, loading/unloading, taxi/bajaj transport, and delivery fees.',
             ],
             [
-                'name' => 'Internet & Telepon',
+                'name' => 'Electricity, Water & Utilities',
                 'type' => FinanceCategoryType::Expense,
-                'description' => 'Biaya komunikasi dan koneksi internet.',
+                'description' => 'Monthly electricity, water, and municipal utility bills.',
             ],
             [
-                'name' => 'Pemasaran & Iklan',
+                'name' => 'Internet & Telecom',
                 'type' => FinanceCategoryType::Expense,
-                'description' => 'Biaya promosi, iklan sosial media, dan cetak.',
+                'description' => 'Wi-Fi, mobile data, and phone airtime expenses.',
             ],
             [
-                'name' => 'Perawatan & Perbaikan',
+                'name' => 'Shop Supplies & Maintenance',
                 'type' => FinanceCategoryType::Expense,
-                'description' => 'Biaya maintenance aset dan peralatan.',
+                'description' => 'Packaging bags, cleaning supplies, and shop repairs.',
             ],
             [
-                'name' => 'Transportasi & Logistik',
+                'name' => 'Taxes & Licenses',
                 'type' => FinanceCategoryType::Expense,
-                'description' => 'Biaya bensin, pengiriman, dan perjalanan dinas.',
+                'description' => 'Business license renewals, VAT, and municipal taxes.',
             ],
             [
-                'name' => 'Pembelian Stok',
+                'name' => 'Other Operating Expenses',
                 'type' => FinanceCategoryType::Expense,
-                'description' => 'Biaya pembelian barang dagangan (HPP).',
+                'description' => 'Any other external shop operating expenses.',
+            ],
+            [
+                'name' => 'Product Purchases',
+                'type' => FinanceCategoryType::Expense,
+                'description' => 'System-recorded inventory stock purchases (COGS).',
             ],
         ];
 

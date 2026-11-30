@@ -63,7 +63,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::patch('restore-draft', 'restoreToDraft')->name('restore-draft');
         });
 
-        // Finance
+        // Finance & Operating Expenses
+        Route::view('expenses', 'expenses.index')->name('expenses.index');
         Route::prefix('finance')->name('finance.')->group(function () {
             Route::view('categories', 'finance-categories.index')->name('categories.index');
             Route::view('transactions', 'finance-transactions.index')->name('transactions.index');

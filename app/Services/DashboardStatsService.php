@@ -53,7 +53,8 @@ class DashboardStatsService
      */
     public function getCashFlowStats(Carbon $startDate, Carbon $endDate, string $periodKey): array
     {
-        $cacheKey = "dashboard_cashflow_{$periodKey}_{$startDate->format('Ymd')}_{$endDate->format('Ymd')}";
+        $version = Cache::get('dashboard_cashflow_version', 1);
+        $cacheKey = "dashboard_cashflow_v{$version}_{$periodKey}_{$startDate->format('Ymd')}_{$endDate->format('Ymd')}";
 
         return Cache::remember($cacheKey, now()->addMinutes(15), function () use ($startDate, $endDate) {
             // Optimize: Calculate Income and Expense directly in the DB using joins
@@ -70,7 +71,7 @@ class DashboardStatsService
             $operatingExpense = (float) FinanceTransaction::join('finance_categories', 'finance_transactions.finance_category_id', '=', 'finance_categories.id')
                 ->whereBetween('finance_transactions.transaction_date', [$startDate, $endDate])
                 ->where('finance_categories.type', 'expense')
-                ->where('finance_categories.name', '!=', 'Product Purchases')
+                ->whereNotIn('finance_categories.name', ['Product Purchases', 'Pembelian Stok'])
                 ->sum('finance_transactions.amount');
 
             return [

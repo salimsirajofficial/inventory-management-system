@@ -18,6 +18,9 @@ class FinanceTransaction extends Model
         'finance_category_id',
         'amount',
         'description',
+        'payee',
+        'payment_method',
+        'staff_id',
         'external_reference',
         'created_by',
         'reference_id',
@@ -39,6 +42,11 @@ class FinanceTransaction extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function staff(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'staff_id');
     }
 
     public function reference()

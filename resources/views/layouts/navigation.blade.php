@@ -96,9 +96,12 @@
                                 Slow-Moving Stock
                             </x-dropdown-link>
                             <div class="border-t border-gray-100 my-1"></div>
-                            <div class="px-4 py-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">Expenses</div>
+                            <div class="px-4 py-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">Expenses &amp; Finance</div>
+                            <x-dropdown-link :href="route('expenses.index')" :active="request()->routeIs('expenses.*')">
+                                Operating Expenses (Rent, Salaries)
+                            </x-dropdown-link>
                             <x-dropdown-link :href="route('finance.transactions.index')" :active="request()->routeIs('finance.transactions.index')">
-                                Record Expense
+                                Finance Ledger
                             </x-dropdown-link>
                             <x-dropdown-link :href="route('finance.categories.index')" :active="request()->routeIs('finance.categories.index')">
                                 Expense Categories
@@ -290,9 +293,13 @@
                             <!-- Expenses & Finance -->
                             <div class="space-y-1 pt-2 border-t border-border">
                                 <div class="text-[11px] font-bold text-muted-foreground uppercase tracking-wider px-2 mb-1">Expenses & Finance</div>
+                                <a href="{{ route('expenses.index') }}" class="flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors {{ request()->routeIs('expenses.*') ? 'bg-accent text-accent-foreground font-semibold' : 'hover:bg-accent/50 text-foreground' }}">
+                                    <x-heroicon-o-banknotes class="w-4 h-4 text-muted-foreground" />
+                                    <span>Operating Expenses</span>
+                                </a>
                                 <a href="{{ route('finance.transactions.index') }}" class="flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors {{ request()->routeIs('finance.transactions.*') ? 'bg-accent text-accent-foreground font-semibold' : 'hover:bg-accent/50 text-foreground' }}">
                                     <x-heroicon-o-currency-dollar class="w-4 h-4 text-muted-foreground" />
-                                    <span>Record Expense</span>
+                                    <span>Finance Ledger</span>
                                 </a>
                                 <a href="{{ route('finance.categories.index') }}" class="flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors {{ request()->routeIs('finance.categories.*') ? 'bg-accent text-accent-foreground font-semibold' : 'hover:bg-accent/50 text-foreground' }}">
                                     <x-heroicon-o-tag class="w-4 h-4 text-muted-foreground" />

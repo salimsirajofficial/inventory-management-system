@@ -324,8 +324,9 @@ class ReportService
         })->values();
 
         // Separate operating expenses from purchase expenses to avoid double counting with COGS
-        $purchaseExpense = (float) $expenses->filter(fn ($t) => $t->category?->name === 'Product Purchases')->sum('amount');
-        $operatingExpense = (float) $expenses->filter(fn ($t) => $t->category?->name !== 'Product Purchases')->sum('amount');
+        $purchaseNames = ['Product Purchases', 'Pembelian Stok'];
+        $purchaseExpense = (float) $expenses->filter(fn ($t) => in_array($t->category?->name, $purchaseNames, true))->sum('amount');
+        $operatingExpense = (float) $expenses->filter(fn ($t) => !in_array($t->category?->name, $purchaseNames, true))->sum('amount');
         $totalExpenses = (float) $expenses->sum('amount');
 
         // 5. Estimated Net Profit = Gross Profit - Operating Expenses

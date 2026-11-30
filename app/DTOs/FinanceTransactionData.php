@@ -13,6 +13,9 @@ readonly class FinanceTransactionData
         public ?string $description,
         public ?string $external_reference,
         public int $created_by,
+        public ?string $payee = null,
+        public string $payment_method = 'cash',
+        public ?int $staff_id = null,
     ) {}
 
     public function toArray(): array
@@ -22,6 +25,9 @@ readonly class FinanceTransactionData
             'finance_category_id' => $this->finance_category_id,
             'amount' => $this->amount,
             'description' => $this->description,
+            'payee' => $this->payee,
+            'payment_method' => $this->payment_method,
+            'staff_id' => $this->staff_id,
             'external_reference' => $this->external_reference,
             'created_by' => $this->created_by,
         ];
@@ -36,6 +42,9 @@ readonly class FinanceTransactionData
             description: $data['description'] ?? null,
             external_reference: $data['external_reference'] ?? null,
             created_by: (int) ($data['created_by'] ?? \Illuminate\Support\Facades\Auth::id()),
+            payee: !empty($data['payee']) ? $data['payee'] : null,
+            payment_method: $data['payment_method'] ?? 'cash',
+            staff_id: !empty($data['staff_id']) ? (int) $data['staff_id'] : null,
         );
     }
 }
